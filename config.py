@@ -16,7 +16,7 @@ REPLAY_BUFFER_SIZE = 50000
 # Env config
 FRAME_STACK = 4
 FRAME_SIZE = 84
-FRAME_SKIP = 1
+FRAME_SKIP = 4
 ROM_PATH = r"rom/pacman_fixed.nes"
 LOG_INTERVAL = 5            # nach wie vielen Episoden ausgeben
 # CHECKPOINT_INTERVAL = 50    # wie oft speichern
