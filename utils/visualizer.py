@@ -1,3 +1,4 @@
+#C:\Users\tschilvano\Documents\GitHub\Reinforcement_Learning\utils\visualizer.py
 import matplotlib.pyplot as plt
 
 class LivePlot:
@@ -24,24 +25,3 @@ class LivePlot:
         self.fig.canvas.draw()        # Update figure
         self.fig.canvas.flush_events() # Force update
         plt.pause(0.1)
-
-
-
-
-# import matplotlib.pyplot as plt
-
-# class LivePlot:
-#     def __init__(self):
-#         self.rewards = []
-#         plt.ion()
-#         self.fig, self.ax = plt.subplots()
-#         self.line, = self.ax.plot(self.rewards)
-
-#     def update(self, reward):
-#         self.rewards.append(reward)
-#         self.line.set_ydata(self.rewards)
-#         self.line.set_xdata(range(len(self.rewards)))
-#         self.ax.relim()
-#         self.ax.autoscale_view()
-#         plt.draw()
-#         plt.pause(0.001)

@@ -1,3 +1,4 @@
+#C:\Users\tschilvano\Documents\GitHub\Reinforcement_Learning\env\pacman_env.py
 import gym
 from gym.envs.registration import register
 from nes_py import NESEnv
