@@ -1,5 +1,3 @@
-#C:\Users\tschilvano\Documents\GitHub\Reinforcement_Learning\main.py
-
 import numpy as np
 import time
 from config import *
@@ -66,14 +64,12 @@ def train():
                 agent.update_target()
 
         logger.log(ep, total_reward, epsilon)
-        plotter.update(total_reward)
+        # plotter.update(total_reward)
 
         if ep % CHECKPOINT_INTERVAL == 0:
             torch.save(agent.policy_net.state_dict(), f"checkpoints/dqn_ep{ep}.pth")
 
     env.close()
-    plotter.fig.savefig('checkpoints/pacman_training.png', dpi=300, bbox_inches='tight')
-
 
 if __name__ == "__main__":
     train()

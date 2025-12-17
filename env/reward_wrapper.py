@@ -1,64 +1,84 @@
-#C:\Users\tschilvano\Documents\GitHub\Reinforcement_Learning\env\reward_wrapper.py
 import gym
 
-def read_score(ram):
-    digits = [
-        ram[0x0075],
-        ram[0x0074],
-        ram[0x0073],
-        ram[0x0072],
-        ram[0x0071],
-        ram[0x0070],
-    ]
-    score = 0
-    for d in digits:
-        score = score * 10 + int(d)
-    return score
-
-
 class PacmanRewardWrapper(gym.Wrapper):
+    """
+    Reward basiert auf den gefressenen Pellets,
+    stabil und ohne Flackern.
+    """
     def __init__(self, env):
         super().__init__(env)
-        self.last_score = 0
-        self.last_pellets = 0
+        self.initial_pellets = None
+        self.last_remaining = None
 
     def reset(self, **kwargs):
         obs = self.env.reset(**kwargs)
-        ram = self.env.unwrapped.ram  # IMPORTANT
-        self.last_score = read_score(ram)
-        self.last_pellets = ram[0x006A]
+        ram = self.env.ram
+        self.initial_pellets = ram[0x006A]  # Pellets total at start
+        self.last_remaining = self.initial_pellets
         return obs
 
     def step(self, action):
         obs, _, done, info = self.env.step(action)
-        ram = self.env.unwrapped.ram  # IMPORTANT
+        ram = self.env.ram
+        remaining = ram[0x006A]
 
-        # ---- base reward (true game reward) ----
-        score = read_score(ram)
-        reward = score - self.last_score
-        self.last_score = score
-
-        # ---- shaping starts here ----
-
-        # Pellet / power pellet info
-        pellets = ram[0x006A]
-        #pellet_delta = self.last_pellets - pellets
-        self.last_pellets = pellets
-
-        # 👻 Ghost eaten (large score jump)
-        if reward >= 200:
-            reward += 50
-
-        # 🍒 Fruit eaten (fruit timer active + score jump)
-        fruit_timer = ram[0x00D7]
-        if fruit_timer > 0 and reward >= 100:
-            reward += 20
-
-        # Optional: death penalty
-        if done:
-            reward -= 50
-
-        # normalize (VERY important)
-        reward /= 10.0
+        # Reward = Anzahl gefressener Pellets seit letztem Step
+        reward = self.last_remaining - remaining
+        self.last_remaining = remaining
 
         return obs, reward, done, info
+
+
+
+
+
+# import gym
+
+# class PacmanRewardWrapper(gym.Wrapper):
+#     """ Wraps the NES Pac-Man environment to compute a reward
+#     based on score differences, because nes-py does not expose
+#     score for Pac-Man. """
+#     def __init__(self, env):
+#         super().__init__(env)
+#         self.last_score = 0
+    
+    
+#     def _get_score(self):
+#         """Extract score from NES RAM."""
+#         ram = self.env.ram # nes-py exposes the full 2 KB RAM array
+#         # Pac-Man score digits stored in RAM:
+#         # # 0x06B5 = hundred-thousands
+#         # # 0x06B6 = ten-thousands
+#         # # 0x06B7 = thousands
+#         # # 0x06B8 = hundreds
+#         # # 0x06B9 = tens
+#         # # 0x06BA = ones
+#         high = ram[0x0040]
+#         low  = ram[0x0041]
+
+#         # Convert BCD to decimal
+#         score = (high >> 4) * 1000 \
+#             + (high & 0x0F) * 100  \
+#             + (low >> 4)  * 10    \
+#             + (low & 0x0F)
+#         return score
+    
+
+#     def reset(self, **kwargs):
+#         """Reset env and reset score tracking."""
+#         obs = self.env.reset(**kwargs)
+#         self.last_score = self._get_score()
+#         return obs
+    
+
+#     def step(self, action):
+#         """Compute reward from score difference."""
+#         obs, _, done, info = self.env.step(action)
+#         current_score = self._get_score()
+#         reward = current_score - self.last_score
+#         self.last_score = current_score
+#         # optional: detect life loss (not reliable on Pac-Man NES)
+#         # # You could add:
+#         # # if info.get("life_lost", False):
+#         # # reward -= 50
+#         return obs, reward, done, info
