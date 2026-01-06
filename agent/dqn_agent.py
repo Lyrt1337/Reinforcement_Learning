@@ -27,10 +27,14 @@ class DQN(nn.Module):
 
 class DQNAgent:
     def __init__(self, action_dim):
+        self.device = DEVICE
         self.action_dim = action_dim
         self.policy_net = DQN(action_dim).to(DEVICE)
         self.target_net = DQN(action_dim).to(DEVICE)
+        self.target_net.load_state_dict(self.policy_net.state_dict())
+        self.target_net.eval()
         self.optimizer = optim.Adam(self.policy_net.parameters(), lr=LR)
+        self.loss_fn = nn.SmoothL1Loss()
         self.update_target()
 
     def update_target(self):
@@ -39,29 +43,38 @@ class DQNAgent:
     def act(self, state, epsilon):
         if random.random() < epsilon:
             return random.randrange(self.action_dim)
-        state = torch.tensor(np.array(state), dtype=torch.float32, device=DEVICE).unsqueeze(0)
+        state = torch.from_numpy(state).float().to(DEVICE).unsqueeze(0)
         with torch.no_grad():
             q = self.policy_net(state)
         return q.argmax(dim=1).item()
 
     def train_step(self, batch):
         states, actions, rewards, next_states, dones = batch
-        states = torch.tensor(states, dtype=torch.float32, device=DEVICE)
-        next_states = torch.tensor(next_states, dtype=torch.float32, device=DEVICE)
+
+        states = torch.tensor(states, dtype=torch.float32, device=DEVICE) / 255.0
+        next_states = torch.tensor(next_states, dtype=torch.float32, device=DEVICE) / 255.0
         actions = torch.tensor(actions, dtype=torch.int64, device=DEVICE)
         rewards = torch.tensor(rewards, dtype=torch.float32, device=DEVICE)
         dones = torch.tensor(dones, dtype=torch.float32, device=DEVICE)
 
         q_values = self.policy_net(states).gather(1, actions.unsqueeze(1)).squeeze()
 
+        # Double DQN Target-Berechnung
         with torch.no_grad():
-            next_q = self.target_net(next_states).max(1)[0]
+            next_actions = self.policy_net(next_states).argmax(1)
+            next_q = self.target_net(next_states).gather(
+                1, next_actions.unsqueeze(1)
+            ).squeeze(1)
+
             target = rewards + GAMMA * next_q * (1 - dones)
 
-        loss = nn.MSELoss()(q_values, target)
+        loss = self.loss_fn(q_values, target)
 
         self.optimizer.zero_grad()
         loss.backward()
+
+        # 🔒 Gradient Clipping
+        torch.nn.utils.clip_grad_norm_(self.policy_net.parameters(), 10.0)
         self.optimizer.step()
 
         return loss.item()

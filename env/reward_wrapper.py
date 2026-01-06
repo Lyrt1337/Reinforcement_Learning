@@ -1,84 +1,107 @@
 import gym
+from env.pacman_env import ACTIONS
 
 class PacmanRewardWrapper(gym.Wrapper):
     """
     Reward basiert auf den gefressenen Pellets,
     stabil und ohne Flackern.
     """
+
     def __init__(self, env):
         super().__init__(env)
-        self.initial_pellets = None
-        self.last_remaining = None
+        self.env = env
+        self.last_score = 0
+        self.last_pellets = 0
+        self.action_space = env.action_space
+        self.just_reset = True
+        self.start_idx = ACTIONS.index(["start"])
+        self.last_lives = 0
+
+    def _get_score(self):
+        ram = self.env.ram
+
+        score = (
+            int(ram[0x0070]) * 10 +
+            int(ram[0x0071]) * 100 +
+            int(ram[0x0072]) * 1_000 +
+            int(ram[0x0073]) * 10_000 +
+            int(ram[0x0074]) * 100_000 +
+            int(ram[0x0075]) * 1_000_000
+        )
+        return score
 
     def reset(self, **kwargs):
+        # print("reward Wrapper Environment reset")
         obs = self.env.reset(**kwargs)
+        # for i in range(100):
+        #     obs, _, done, _ = self.env.step(self.start_idx)
+        if isinstance(obs, tuple):
+            obs = obs[0]
+
         ram = self.env.ram
-        self.initial_pellets = ram[0x006A]  # Pellets total at start
-        self.last_remaining = self.initial_pellets
+
+        # Score-Register zurücksetzen
+        for addr in range(0x0070, 0x0076):
+            ram[addr] = 0
+        ram[0x0067] = 0  # lives auf 0 setzen
+
+
+        # start block
+        # step_count = 0
+        # while self.last_lives == 0 and step_count < 100:
+        #     obs, _, _, _ = self.env.step(0)  # No-Op
+        #     self.last_lives = self.env.ram[0x0067]
+        #     step_count += 1
+            # print("Waiting for lives to be set, step:", step_count)
+
+        
+        self.last_score = self._get_score()
+        self.last_pellets = int(ram[0x006A])
+        self.last_lives = int(ram[0x0067])
+        self.just_reset = True
+
         return obs
 
     def step(self, action):
-        obs, _, done, info = self.env.step(action)
+        # start button ignored during gameplay
+        if action == self.start_idx and self.last_lives > 0:
+            action = 0  # No-Op, Start ignorieren
+        # print("action:", action)
         ram = self.env.ram
-        remaining = ram[0x006A]
+        pellets = int(ram[0x006A])
+        lives = int(ram[0x0067])
 
-        # Reward = Anzahl gefressener Pellets seit letztem Step
-        reward = self.last_remaining - remaining
-        self.last_remaining = remaining
+        obs, _, done, info = self.env.step(action)
 
+        score = self._get_score()
+        # print(f"step score: {score}")
+        
+
+        # print("lives:", lives)
+
+        # reward
+        if self.just_reset:
+            reward = 0.0
+            self.just_reset = False
+        else:
+            # game score
+            reward = score - self.last_score
+        
+            # step penalty
+            reward -= 0.01
+
+            # death penalty
+            if lives < self.last_lives:
+                reward -= 15
+
+        # optional shaping (sparsam!)
+        # if pellets == 0 and self.last_pellets > 0:
+        #     reward += 200        # Level clear
+
+        self.last_score = score
+        self.last_pellets = pellets
+        self.last_lives = lives
+
+        # print(f"obs={obs} reward={reward} done={done} info={info}")
+        # print(f"obs={obs}")
         return obs, reward, done, info
-
-
-
-
-
-# import gym
-
-# class PacmanRewardWrapper(gym.Wrapper):
-#     """ Wraps the NES Pac-Man environment to compute a reward
-#     based on score differences, because nes-py does not expose
-#     score for Pac-Man. """
-#     def __init__(self, env):
-#         super().__init__(env)
-#         self.last_score = 0
-    
-    
-#     def _get_score(self):
-#         """Extract score from NES RAM."""
-#         ram = self.env.ram # nes-py exposes the full 2 KB RAM array
-#         # Pac-Man score digits stored in RAM:
-#         # # 0x06B5 = hundred-thousands
-#         # # 0x06B6 = ten-thousands
-#         # # 0x06B7 = thousands
-#         # # 0x06B8 = hundreds
-#         # # 0x06B9 = tens
-#         # # 0x06BA = ones
-#         high = ram[0x0040]
-#         low  = ram[0x0041]
-
-#         # Convert BCD to decimal
-#         score = (high >> 4) * 1000 \
-#             + (high & 0x0F) * 100  \
-#             + (low >> 4)  * 10    \
-#             + (low & 0x0F)
-#         return score
-    
-
-#     def reset(self, **kwargs):
-#         """Reset env and reset score tracking."""
-#         obs = self.env.reset(**kwargs)
-#         self.last_score = self._get_score()
-#         return obs
-    
-
-#     def step(self, action):
-#         """Compute reward from score difference."""
-#         obs, _, done, info = self.env.step(action)
-#         current_score = self._get_score()
-#         reward = current_score - self.last_score
-#         self.last_score = current_score
-#         # optional: detect life loss (not reliable on Pac-Man NES)
-#         # # You could add:
-#         # # if info.get("life_lost", False):
-#         # # reward -= 50
-#         return obs, reward, done, info

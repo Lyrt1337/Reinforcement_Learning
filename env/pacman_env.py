@@ -1,5 +1,6 @@
 import gym
 from gym.envs.registration import register
+from gym.utils import seeding
 from nes_py import NESEnv
 from nes_py.wrappers import JoypadSpace
 import os
@@ -25,5 +26,22 @@ ACTIONS = [
     ["right"]
 ]
 
+# def make_env():
+#     return JoypadSpace(gym.make("PacManNES-v0"), ACTIONS)
+
 def make_env():
-    return JoypadSpace(gym.make("PacManNES-v0"), ACTIONS)
+    env = gym.make(
+        "PacManNES-v0",
+        # render_mode="human"   # <- wichtig
+    )
+
+    env = JoypadSpace(env, ACTIONS)
+
+    # Gym erwartet render_modes in metadata
+    if not hasattr(env, "metadata"):
+        env.metadata = {}
+    env.metadata["render_modes"] = ["human"]
+    env.metadata["render_fps"] = 60
+
+
+    return env
