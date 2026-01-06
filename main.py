@@ -69,12 +69,12 @@ def train():
         frame_count = 0
 
     # replay buffer laden, wenn vorhanden
-    buffer_path = os.path.join(checkpoint_dir, "replay_buffer.npy")
-    if os.path.exists(buffer_path):
-        buffer.load(buffer_path)
-        print(f"✅ Loaded replay buffer with: {len(buffer)} transitions")
-    else:
-        print("No replay buffer found, starting fresh.")
+    # buffer_path = os.path.join(checkpoint_dir, "replay_buffer.npy")
+    # if os.path.exists(buffer_path):
+    #     buffer.load(buffer_path)
+    #     print(f"✅ Loaded replay buffer with: {len(buffer)} transitions")
+    # else:
+    #     print("No replay buffer found, starting fresh.")
 
     # -----------------------------
     # 2️⃣ Trainingsloop
@@ -132,7 +132,7 @@ def train():
         if ep % CHECKPOINT_INTERVAL == 0:
             cp_path = os.path.join(checkpoint_dir, f"dqn_ep{ep}.pth")
             torch.save(agent.policy_net.state_dict(), cp_path)
-            buffer.save(buffer_path)
+            # buffer.save(buffer_path)
             print(f"💾 Saved checkpoint: {cp_path}")
 
     env.close()
@@ -146,7 +146,7 @@ def train():
     else:
         torch.save(agent.policy_net.state_dict(), final_cp_path)
         print(f"💾 Saved final checkpoint: {final_cp_path}")
-    buffer.save(buffer_path)
+    # buffer.save(buffer_path)
 
     # -----------------------------
     # Rewards speichern & plotten
