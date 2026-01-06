@@ -64,6 +64,7 @@ def train():
         start_ep = int(latest_checkpoint.split("_ep")[-1].split(".pth")[0]) + 1
         frame_count = (start_ep - 1) * MAX_STEPS_PER_EP  # für epsilon-Decay
         print(f"✅ Loaded checkpoint: {latest_checkpoint}, resuming from episode {start_ep}")
+        print("device", DEVICE)
     else:
         start_ep = 1
         frame_count = 0
