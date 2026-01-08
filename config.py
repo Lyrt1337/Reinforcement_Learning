@@ -4,7 +4,7 @@ DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 # Training config
 NUM_EPISODES = 300          # reduzierter Scope für Präsentation
-MAX_STEPS_EP = 1000    # maximales Schritte pro Episode
+MAX_STEPS_EP = 1000    # maximale Schritte pro Episode
 
 EPS_START = 1.0
 EPS_END = 0.05
@@ -24,7 +24,7 @@ FRAME_SKIP = 4
 ROM_PATH = r"rom/pacman_fixed.nes"
 LOG_INTERVAL = 5            # nach wie vielen Episoden ausgeben
 
-RENDER = False
+RENDER = True
 CHECKPOINT_INTERVAL = 50      # wie oft ein checkpoint gespeichert wird, reduzierter Scope für Präsentation
 CHECKPOINT_PATH = "checkpoints/"
 

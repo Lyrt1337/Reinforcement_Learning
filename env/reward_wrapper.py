@@ -1,5 +1,10 @@
 import gym
 from env.pacman_env import ACTIONS
+import matplotlib.pyplot as plt
+
+# save observation for debugging
+def save_obs(obs, path="obs.png"):
+    plt.imsave(path, obs, cmap="gray")
 
 class PacmanRewardWrapper(gym.Wrapper):
     """
@@ -94,9 +99,9 @@ class PacmanRewardWrapper(gym.Wrapper):
             if lives < self.last_lives:
                 reward -= 15
 
-        # optional shaping (sparsam!)
-        # if pellets == 0 and self.last_pellets > 0:
-        #     reward += 200        # Level clear
+        # level clear bonus
+        if pellets == 0 and self.last_pellets > 0:
+            reward += 200        # Level clear
 
         self.last_score = score
         self.last_pellets = pellets
@@ -104,4 +109,6 @@ class PacmanRewardWrapper(gym.Wrapper):
 
         # print(f"obs={obs} reward={reward} done={done} info={info}")
         # print(f"obs={obs}")
+        # save_obs(obs, "plots/obs_frame.png")
+
         return obs, reward, done, info
