@@ -31,7 +31,7 @@ def train():
     logger = Logger()
     start_time = time.time()
 
-    MAX_STEPS_PER_EP = MAX_STEPS_EP  # Limit für Schritte pro Episode
+    MAX_STEPS_PER_EP = MAX_STEPS_EP  # limit steps per episode
 
     # rewards
     all_rewards_path = "checkpoints/all_rewards.npy"
@@ -52,7 +52,7 @@ def train():
     os.makedirs(checkpoint_dir, exist_ok=True)
 
     # -----------------------------
-    # 1️⃣ Checkpoint laden, wenn vorhanden
+    # 1️⃣ load checkpoint if available
     # -----------------------------
     checkpoint_files = [f for f in os.listdir(checkpoint_dir) if f.endswith(".pth")]
     if checkpoint_files:
@@ -69,6 +69,7 @@ def train():
         start_ep = 1
         frame_count = 0
 
+    # replay buffer only load if needed, makes sense for bigger projects
     # replay buffer laden, wenn vorhanden
     # buffer_path = os.path.join(checkpoint_dir, "replay_buffer.npy")
     # if os.path.exists(buffer_path):
@@ -78,7 +79,7 @@ def train():
     #     print("No replay buffer found, starting fresh.")
 
     # -----------------------------
-    # 2️⃣ Trainingsloop
+    # 2️⃣ training loop
     # -----------------------------
     for ep in range(start_ep, start_ep + NUM_EPISODES):
         state = env.reset()
@@ -108,6 +109,7 @@ def train():
             state = next_state
             total_reward += reward
 
+            # print rewards per step for debugging
             # if reward != 0:
             #     print(f"  Reward: {reward} at step {step_count}, total: {total_reward}")
 

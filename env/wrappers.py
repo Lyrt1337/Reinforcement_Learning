@@ -11,15 +11,16 @@ class PreprocessFrame(gym.Wrapper):
             low=0, high=255, shape=(size, size), dtype=np.uint8
         )
 
+
     def reset(self, **kwargs):
         obs = self.env.reset(**kwargs)
-        # if isinstance(obs, tuple):
-        #     obs = obs[0]
         return self.process(obs)
+
 
     def step(self, action):
         obs, reward, done, info = self.env.step(action)
         return self.process(obs), reward, done, info
+
 
     def process(self, frame):
         gray = cv2.cvtColor(frame, cv2.COLOR_RGB2GRAY)
@@ -40,15 +41,14 @@ class FrameStack(gym.Wrapper):
         self.k = k
         self.frames = deque(maxlen=k)
 
+
     def reset(self, **kwargs):
         obs = self.env.reset(**kwargs)
-        # if isinstance(obs, tuple):
-        #     obs = obs[0]
-
         self.frames.clear()
         for _ in range(self.k):
             self.frames.append(obs)
         return np.stack(self.frames, axis=0)
+
 
     def step(self, action):
         obs, reward, done, info = self.env.step(action)
@@ -62,17 +62,18 @@ class FrameStack(gym.Wrapper):
     
     def close(self):
         self.env.close()
-        
+
+
 class FrameSkip(gym.Wrapper):
     def __init__(self, env, skip=4):
         super().__init__(env)
         self.skip = skip
 
+
     def reset(self, **kwargs):
         obs = self.env.reset(**kwargs)
-        # if isinstance(obs, tuple):
-        #     obs = obs[0]
         return obs
+
 
     def step(self, action):
         total_reward = 0

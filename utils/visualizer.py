@@ -11,7 +11,7 @@ def plot_rewards(all_rewards, window=20, title="Training Rewards over Episodes")
     - title: str, title of the plot
     """
 
-    # Moving average berechnen
+    # calculate moving average
     def moving_average(rewards, window):
         return [np.mean(rewards[max(0, i-window+1):i+1]) for i in range(len(rewards))]
 

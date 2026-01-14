@@ -26,18 +26,15 @@ ACTIONS = [
     ["right"]
 ]
 
-# def make_env():
-#     return JoypadSpace(gym.make("PacManNES-v0"), ACTIONS)
 
 def make_env():
     env = gym.make(
-        "PacManNES-v0",
-        # render_mode="human"   # <- wichtig
+        "PacManNES-v0"
     )
 
     env = JoypadSpace(env, ACTIONS)
 
-    # Gym erwartet render_modes in metadata
+    # Gym expects render_modes in metadata
     if not hasattr(env, "metadata"):
         env.metadata = {}
     env.metadata["render_modes"] = ["human"]

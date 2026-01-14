@@ -36,28 +36,16 @@ class PacmanRewardWrapper(gym.Wrapper):
         return score
 
     def reset(self, **kwargs):
-        # print("reward Wrapper Environment reset")
         obs = self.env.reset(**kwargs)
-        # for i in range(100):
-        #     obs, _, done, _ = self.env.step(self.start_idx)
         if isinstance(obs, tuple):
             obs = obs[0]
 
         ram = self.env.ram
 
-        # Score-Register zurücksetzen
+        # reset score register
         for addr in range(0x0070, 0x0076):
             ram[addr] = 0
         ram[0x0067] = 0  # lives auf 0 setzen
-
-
-        # start block
-        # step_count = 0
-        # while self.last_lives == 0 and step_count < 100:
-        #     obs, _, _, _ = self.env.step(0)  # No-Op
-        #     self.last_lives = self.env.ram[0x0067]
-        #     step_count += 1
-            # print("Waiting for lives to be set, step:", step_count)
 
         
         self.last_score = self._get_score()
@@ -70,8 +58,7 @@ class PacmanRewardWrapper(gym.Wrapper):
     def step(self, action):
         # start button ignored during gameplay
         if action == self.start_idx and self.last_lives > 0:
-            action = 0  # No-Op, Start ignorieren
-        # print("action:", action)
+            action = 0  # No-Op, "start" ignored
         ram = self.env.ram
         pellets = int(ram[0x006A])
         lives = int(ram[0x0067])
@@ -79,10 +66,6 @@ class PacmanRewardWrapper(gym.Wrapper):
         obs, _, done, info = self.env.step(action)
 
         score = self._get_score()
-        # print(f"step score: {score}")
-        
-
-        # print("lives:", lives)
 
         # reward
         if self.just_reset:
@@ -107,6 +90,7 @@ class PacmanRewardWrapper(gym.Wrapper):
         self.last_pellets = pellets
         self.last_lives = lives
 
+        # uncomment for debugging, shows observation matrix (84 x 84 x 3)
         # print(f"obs={obs} reward={reward} done={done} info={info}")
         # print(f"obs={obs}")
         # save_obs(obs, "plots/obs_frame.png")

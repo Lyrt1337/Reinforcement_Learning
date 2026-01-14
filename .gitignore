@@ -176,4 +176,4 @@ cython_debug/
 .cursorignore
 .cursorindexingignore
 
-/checkpoints/
+# /checkpoints/

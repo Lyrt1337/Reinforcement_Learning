@@ -4,26 +4,24 @@ from nes_py import NESEnv
 from nes_py.wrappers import JoypadSpace
 
 # --------------------------
-# NES-Environment definieren
+# NES-Environment
 # --------------------------
 
 class PacManEnv(NESEnv):
     def __init__(self):
         super().__init__(r"rom\pacman_fixed.nes")  # Pfad zur ROM
 
-# Umgebung registrieren
+# register env
 register(
     id="PacManNES-v0",
     entry_point=PacManEnv,
 )
 
 print("Registered envs:", [k for k in gym.envs.registry.keys() if "Pac" in k])
-# --------------------------
-# Umgebung testen
-# --------------------------
+
 
 def main():
-    # Steuerung vereinfachen
+    # action space
     actions = [
         [],       # no button
         ["start"],        

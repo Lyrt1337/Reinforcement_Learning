@@ -59,7 +59,7 @@ class DQNAgent:
 
         q_values = self.policy_net(states).gather(1, actions.unsqueeze(1)).squeeze()
 
-        # Double DQN Target-Berechnung
+        # Double DQN target-calculation
         with torch.no_grad():
             next_actions = self.policy_net(next_states).argmax(1)
             next_q = self.target_net(next_states).gather(
@@ -73,7 +73,7 @@ class DQNAgent:
         self.optimizer.zero_grad()
         loss.backward()
 
-        # 🔒 Gradient Clipping
+        # 🔒 gradient clipping
         torch.nn.utils.clip_grad_norm_(self.policy_net.parameters(), 10.0)
         self.optimizer.step()
 
