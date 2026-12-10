@@ -31,7 +31,7 @@ If a model-checkpoint already exists, it will be loaded automatically to continu
 
 We were able to observe clear improvements after training 2200 Episodes. Pac-Man started to follow the pellets and even collected fruits sometimes. It was evident that ghosts still posed a huge problem and Pac-Man would also be stuck in a corner for some time.
 
-![](plots\pac_man_Ep2200.png)
+![image](plots\pac_man_Ep2200.png)
 
 The graph **Episode Reward** shows a lot of variance when it comes to direct rewards, due to different outcomes per game. Sometimes Pac-Man would perform better or simply be lucky, other times the ghosts get him right away. In other situations observed, some pellets were collected, but then Pac-Man got stuck, this however led to him surviving for longer and not be punished by dying to ghosts.
 
